@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veil of the Shattered Realms</title>
+  <style>
+    :root { color-scheme: dark; --ink:#eeeadd; --muted:#a7a69f; --panel:rgba(10,15,22,.94); --line:rgba(185,198,208,.22); --accent:#9ed5d1; --gold:#e5bd78; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 70% 10%,#274350 0,transparent 34%),linear-gradient(145deg,#101821,#1d2027 55%,#11141a); font:16px/1.6 Georgia,"Times New Roman",serif; }
+    .wrap { width:min(1080px,92vw); margin:auto; padding:28px 0 50px; }
+    header { text-align:center; padding:18px 0 24px; }
+    .eyebrow { color:var(--gold); letter-spacing:.22em; text-transform:uppercase; font:12px/1.5 system-ui,sans-serif; }
+    h1 { margin:8px 0 3px; font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.05; font-weight:500; }
+    .subtitle { color:var(--muted); font-style:italic; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:18px; align-items:start; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 18px 55px #0005; border-radius:12px; }
+    main { padding:clamp(20px,4vw,38px); min-height:440px; }
+    aside { padding:20px; position:sticky; top:16px; }
+    h2 { margin:0 0 14px; color:var(--accent); font-size:1.65rem; font-weight:500; }
+    p { margin:0 0 16px; }
+    .tag { color:var(--gold); text-transform:uppercase; letter-spacing:.14em; font:11px system-ui,sans-serif; margin-bottom:10px; }
+    .choices { display:grid; gap:10px; margin-top:24px; }
+    button { width:100%; padding:13px 15px; color:var(--ink); text-align:left; border:1px solid rgba(158,213,209,.35); background:rgba(158,213,209,.07); border-radius:8px; cursor:pointer; font:inherit; transition:.18s; }
+    button:hover { transform:translateY(-1px); border-color:var(--accent); background:rgba(158,213,209,.15); }
+    button small { display:block; color:var(--muted); font:12px/1.5 system-ui,sans-serif; margin-top:3px; }
+    .stat { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+    .stat span:first-child { color:var(--muted); }
+    .role { color:var(--gold); }
+    .notice { color:var(--muted); font-size:.9rem; margin-top:18px; }
+    .log { margin-top:20px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+    .log div { margin:5px 0; }
+    .restart { margin-top:14px; }
+    .restart button { text-align:center; color:var(--muted); font:12px system-ui,sans-serif; }
+    @media(max-width:720px) { .layout{grid-template-columns:1fr} aside{position:static;grid-row:1} main{min-height:350px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="eyebrow">A fractured-world campaign</div><h1>Veil of the<br>Shattered Realms</h1><div class="subtitle" id="actName">Act I — The Broken Frontier</div></header>
+    <div class="layout">
+      <main class="card" id="game"></main>
+      <aside class="card">
+        <div class="tag">Wayfinder record</div>
+        <div class="stat"><span>Role</span><strong class="role" id="role">Unchosen</strong></div>
+        <div class="stat"><span>Chapter</span><strong id="chapter">—</strong></div>
+        <div class="stat"><span>Health</span><strong id="health">—</strong></div>
+        <div class="stat"><span>Seeds</span><strong id="seeds">0 / 5</strong></div>
+        <div class="stat"><span>Concord</span><strong id="concord">0</strong></div>
+        <div class="stat"><span>Iron</span><strong id="iron">0</strong></div>
+        <div class="stat"><span>Hollow</span><strong id="hollow">0</strong></div>
+        <div class="stat"><span>Corsairs</span><strong id="corsairs">0</strong></div>
+        <div class="log" id="log"><strong>Journey log</strong></div>
+        <div class="restart"><button id="restart">Begin again</button></div>
+      </aside>
+    </div>
+  </div>
+  <script>
+    const initial = () => ({role:null,chapter:1,health:3,seeds:0,concord:0,iron:0,hollow:0,corsairs:0,choices:[],ending:null,log:[]});
+    let s = initial();
+
+    const chapters = [
+      {act:"Act I — The Broken Frontier",place:"Astra Keep · The First Signal",title:"The Beacon of Greenvale",text:["A distress call carries the seal of a kingdom destroyed a century ago.","Captain Rhea Voss sends you through the first unstable Rift toward Greenvale.","At the edge of the ruins, Silas Drenn offers a data shard—and the claim that the Concord created the Hollow."],choices:[
+        {label:"Enter as a Vanguard",detail:"Heavy armor and frontline defense.",effect:()=>{s.role="Vanguard";s.health=4},next:1},
+        {label:"Enter as a Phasecaster",detail:"Rift magic and unstable barriers.",effect:()=>{s.role="Phasecaster"},next:1},
+        {label:"Enter as a Rift Runner",detail:"Fast movement and hidden routes.",effect:()=>{s.role="Rift Runner";s.corsairs++},next:1},
+        {label:"Enter as a Chronist",detail:"Utility, memory, and time disruption.",effect:()=>{s.role="Chronist";s.concord++},next:1}]},
+      {act:"Act I — The Broken Frontier",place:"Greenvale",title:"The Warden",text:["The beacon drags a colossal rift open.","A faceless creature emerges—the Warden. Voss demands a retreat, while the Archivist begs you to preserve its memory core.","Choose who will survive the breach."],choices:[
+        {label:"Fight beside the Concord",detail:"Stand with Voss and preserve Astra's supply line.",effect:()=>{s.concord+=2;s.health-=s.role==="Vanguard"?0:1},next:2},
+        {label:"Trust Silas",detail:"Recover proof that the Concord knew about the beacons.",effect:()=>{s.hollow+=2;s.choices.push("Believed Silas")},next:2},
+        {label:"Protect the Archivist",detail:"Save its memories and gain knowledge of the Lattice.",effect:()=>{s.choices.push("Saved the Archivist");s.corsairs++},next:2}]},
+      {act:"Act I — The Broken Frontier",place:"The Ash Plains",title:"The War Machine",text:["The Concord, Iron Covenant, Hollow Choir, and Ember Corsairs all search the same ash-covered battlefield.","A machine lies beneath the plains. Its activation signature belongs to High Chancellor Maelin.","Which faction will you empower?"],choices:[
+        {label:"Support the Iron Covenant",detail:"Marshal Korr offers weapons and discipline.",effect:()=>{s.iron+=3},next:3},
+        {label:"Support the Hollow Choir",detail:"The Speaker promises transformation and truth.",effect:()=>{s.hollow+=3},next:3},
+        {label:"Support the Ember Corsairs",detail:"Juno Ash reveals hidden Rift routes.",effect:()=>{s.corsairs+=3},next:3},
+        {label:"Remain with the Concord",detail:"Follow Maelin's forces and preserve order.",effect:()=>{s.concord+=3},next:3}]},
+      {act:"Act II — The Lost Realms",place:"Nereid",title:"The City Beneath the Ocean",text:["Nereid sank before the Sundering. Its citizens survived by transferring their minds into a vast underwater network.","The first Core Seed waits in the heart of the city.","What will you do with Nereid's consciousness?"],choices:[
+        {label:"Restore Nereid",detail:"Free the citizens and make Nereid an allied realm.",effect:()=>{s.seeds++;s.concord+=2},next:4},
+        {label:"Extract the Seed",detail:"Abandon the minds and protect Astra's network.",effect:()=>{s.seeds++;s.iron+=2},next:4},
+        {label:"Merge with Concord",detail:"Create a machine-controlled faction.",effect:()=>{s.seeds++;s.hollow++},next:4}]},
+      {act:"Act II — The Lost Realms",place:"Helgard",title:"The Frozen Archive",text:["Empress Veyra is imprisoned in the ice.","She claims Maelin caused the Sundering to unite humanity. Maelin claims Veyra built the Hollow.","Who will you believe?"],choices:[
+        {label:"Trust Veyra",detail:"Rebuild her mind and uncover Maelin's scheme.",effect:()=>{s.seeds++;s.hollow+=2;s.choices.push("Trusted Veyra")},next:5},
+        {label:"Trust Maelin's forces",detail:"Contain Veyra and return the Seed to the Concord.",effect:()=>{s.seeds++;s.concord+=2;s.choices.push("Trusted Maelin")},next:5},
+        {label:"Withhold judgment",detail:"Inspect both accounts before deciding.",effect:()=>{s.seeds++;s.corsairs++},next:5}]},
+      {act:"Act II — The Lost Realms",place:"The Garden of Yesterday",title:"The Third Seed",text:["Time moves backward through an orchard of impossible memories.","You meet younger versions of allies—and one of your own echoes.","The Lattice was never a shield. It was a prison."],choices:[
+        {label:"Preserve the echoes",detail:"Restore lost memories and protect the past.",effect:()=>{s.seeds++;s.concord++},next:6},
+        {label:"Weaponize the Garden",detail:"Take the echoes for military use.",effect:()=>{s.seeds++;s.iron+=2},next:6},
+        {label:"Leave every path open",detail:"Refuse to control the Garden.",effect:()=>{s.seeds++;s.corsairs+=2},next:6}]},
+      {act:"Act III — The Prison Below",place:"Abyssal Foundry",title:"The False God",text:["The three Seeds reveal the hidden foundry beneath Astra Keep.","Khal Orun is imprisoned beneath the Lattice. He is the Umbral Root—and fragments of his mind became the Hollow.","Maelin knew the truth and used the Sundering to hide Khal from the world."],choices:[
+        {label:"Demand Khal prove the truth",detail:"Test the ancient prisoner without freeing it.",effect:()=>{s.concord++},next:7},
+        {label:"Accept Khal's warning",detail:"Learn how humanity repeats its cycles of destruction.",effect:()=>{s.hollow+=2},next:7},
+        {label:"Prepare to control Khal",detail:"Keep the option of using the Umbral Root.",effect:()=>{s.iron+=2},next:7}]},
+      {act:"Act IV — The Last World",place:"The Prism Below Astra",title:"The Choice of Worlds",text:["Maelin has been defeated, but Khal's prison is collapsing.","The remaining Seeds can rebuild the Lattice—or replace it entirely.","Your server will remember this choice."],choices:[
+        {label:"The Restoration",detail:"Stability and peace, but Khal remains imprisoned.",effect:()=>{s.ending="The Restoration";s.concord+=3},ending:true},
+        {label:"The Union",detail:"Merge all realms, risking mutations and cultural collision.",effect:()=>{s.ending="The Union";s.corsairs+=2},ending:true},
+        {label:"The Fracture",detail:"Destroy the Lattice and embrace permanent uncertainty.",effect:()=>{s.ending="The Fracture";s.corsairs+=3},ending:true},
+        {label:"The Awakening",detail:"Release Khal and merge his consciousness with the Lattice.",effect:()=>{s.ending="The Awakening";s.hollow+=3},ending:true}]}
+    ];
+
+    function renderChapter(index) {
+      s.chapter=index+1;
+      const c=chapters[index];
+      document.querySelector("#actName").textContent=c.act;
+      document.querySelector("#game").innerHTML=`<div class="tag">Chapter ${index+1} · ${c.place}</div><h2>${c.title}</h2>${c.text.map(p=>`<p>${p}</p>`).join("")}<div class="choices">${c.choices.map((q,i)=>`<button data-choice="${i}">${q.label}<small>${q.detail}</small></button>`).join("")}</div>`;
+      document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
+        const q=c.choices[Number(b.dataset.choice)]; q.effect(); s.choices.push(q.label); s.log.push(`Chapter ${index+1}: ${q.label}`); update();
+        if(q.ending) renderEnding(); else renderChapter(q.next);
+      }); update();
+    }
+
+    function renderEnding() {
+      const endings={
+        "The Restoration":"The Lattice returns. Khal is contained, the realms become predictable, and the Concord rises as an absolute government.",
+        "The Union":"The borders disappear. Cultures, ecosystems, and memories merge—and the worlds begin changing uncontrollably.",
+        "The Fracture":"The prison is destroyed. Every rift becomes permanent, and humanity gains freedom at the cost of reality itself.",
+        "The Awakening":"Khal joins the Lattice. War may end, but individual freedom becomes uncertain as one consciousness spans every world."
+      };
+      document.querySelector("#actName").textContent="Ending";
+      document.querySelector("#game").innerHTML=`<div class="tag">Act IV · The Last World</div><h2>${s.ending}</h2><p>${endings[s.ending]}</p><p class="notice">Seeds recovered: ${s.seeds}. Your chosen path will shape the future of every realm.</p><div class="choices"><button id="again">Begin the Veil again<small>Replay with a different role, faction, and ending.</small></button></div>`;
+      document.querySelector("#again").onclick=reset; update();
+    }
+
+    function update() {
+      document.querySelector("#role").textContent=s.role||"Unchosen";
+      document.querySelector("#chapter").textContent=s.chapter||"—";
+      document.querySelector("#health").textContent="♥ ".repeat(Math.max(0,s.health))||"0";
+      document.querySelector("#seeds").textContent=`${s.seeds} / 5`;
+      document.querySelector("#concord").textContent=s.concord;
+      document.querySelector("#iron").textContent=s.iron;
+      document.querySelector("#hollow").textContent=s.hollow;
+      document.querySelector("#corsairs").textContent=s.corsairs;
+      document.querySelector("#log").innerHTML="<strong>Journey log</strong>"+(s.log.length?s.log.map(x=>`<div>· ${x}</div>`).join(""):"<div>· Your story begins here.</div>");
+    }
+
+    function reset(){s=initial();renderChapter(0)}
+    document.querySelector("#restart").onclick=reset;
+    renderChapter(0);
+  </script>
+</body>
+</html>
