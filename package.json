@@ -1,0 +1,16 @@
+{
+  "name": "veil-of-the-shattered-realms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online Three.js multiplayer campaign prototype",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "three": "^0.179.1"
+  }
+}
