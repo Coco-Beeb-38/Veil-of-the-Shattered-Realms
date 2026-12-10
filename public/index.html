@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veil of the Shattered Realms</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "socket.io-client": "/node_modules/socket.io/client-dist/socket.io.esm.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="lobby" class="panel">
+    <div class="eyebrow">The Sundering has begun</div>
+    <h1>Veil of the<br />Shattered Realms</h1>
+    <label>Name <input id="name" maxlength="20" value="Wayfinder" /></label>
+    <label>Role
+      <select id="role">
+        <option>Vanguard</option>
+        <option>Phasecaster</option>
+        <option>Rift Runner</option>
+        <option>Chronist</option>
+      </select>
+    </label>
+    <button id="create">Create room</button>
+    <div class="join">
+      <input id="code" maxlength="5" placeholder="ROOM CODE" />
+      <button id="join">Join</button>
+    </div>
+  </div>
+
+  <div id="hud" hidden>
+    <div class="brand"><strong>VEIL</strong><span id="chapterTitle">Chapter 1</span></div>
+    <div class="room">Room <strong id="roomCode"></strong></div>
+    <div id="players"></div>
+    <div id="mission"></div>
+    <div id="prompt"></div>
+  </div>
+
+  <div id="story" class="panel story" hidden>
+    <div id="storyContent"></div>
+  </div>
+
+  <canvas id="game"></canvas>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
